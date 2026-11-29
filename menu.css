@@ -1,0 +1,7 @@
+#menu-sampler{margin:1.75rem 0;padding:clamp(1rem,3vw,2rem);border:1px solid var(--line);border-radius:1rem;background:#fffbf2}
+.menu-sample{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+.menu-sample a{display:flex;justify-content:space-between;gap:.5rem;min-height:100%;padding:.8rem;border:1px solid var(--line);border-radius:.65rem;text-decoration:none;font-weight:700}
+.menu-sample a:hover{background:var(--cream);text-decoration:underline}
+.full-menu summary{cursor:pointer;font-weight:780;padding:.9rem 0}
+.menu-status{margin:0}
+.menu-status:not(:empty){margin-top:.5rem}
