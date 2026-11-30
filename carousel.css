@@ -1,0 +1,33 @@
+.review-carousel { grid-column: 1 / -1; min-width: 0; }
+.menu-picks .carousel-track,
+.review-carousel .carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: clamp(14rem, 34%, 21rem);
+  gap: .75rem;
+  overflow-x: auto;
+  padding: .25rem .25rem .75rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--muted) transparent;
+}
+.carousel-track > li { scroll-snap-align: start; }
+.carousel-controls { display: flex; flex-wrap: wrap; gap: .45rem; margin: .75rem 0; }
+.carousel-controls[hidden] { display: none; }
+.carousel-controls button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: .35rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: #fffbf2;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.carousel-controls button:hover { background: var(--lime); }
+.carousel-track:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .menu-picks .carousel-track, .review-carousel .carousel-track { grid-auto-columns: 82%; }
+}

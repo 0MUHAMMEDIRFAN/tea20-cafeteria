@@ -12,6 +12,7 @@ function showPicks() {
     return pool[Math.floor(Math.random() * pool.length)];
   });
   sample.replaceChildren(...matches.map((item) => item.cloneNode(true)));
+  sample.scrollLeft = 0;
   previous = matches;
 }
 
