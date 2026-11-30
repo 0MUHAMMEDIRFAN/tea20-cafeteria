@@ -31,3 +31,15 @@
 @media (max-width: 600px) {
   .menu-picks .carousel-track, .review-carousel .carousel-track { grid-auto-columns: 82%; }
 }
+
+.carousel-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.carousel-heading h3 { font-size: clamp(1.25rem, 3vw, 1.8rem); }
+.carousel-heading .carousel-controls { margin: 0; flex-wrap: nowrap; }
+.carousel-heading + .carousel-track { margin-top: .8rem; }
+.review-carousel .carousel-controls button, .menu-picks .carousel-controls button { font-size: 1.4rem; line-height: 1; }
+@media (max-width: 480px) {
+  .top { gap: .5rem; min-height: 4.25rem; }
+  .top nav { gap: .45rem; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .hero .actions .button { flex: 1 1 auto; }
+}

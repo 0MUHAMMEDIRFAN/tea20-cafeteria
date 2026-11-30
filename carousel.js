@@ -5,14 +5,8 @@ const canHover = window.matchMedia('(hover: hover)');
 for (const carousel of document.querySelectorAll('[data-carousel]')) {
   const track = carousel.querySelector('.carousel-track');
   const controls = carousel.querySelector('.carousel-controls');
-  const toggle = controls.querySelector('[data-carousel-toggle]');
-  let paused = reducedMotion.matches;
+  let manuallyNavigated = false;
   let visible = false;
-  let lastInteraction = 0;
-
-  function updateToggle() {
-    toggle.textContent = paused ? 'Play auto-scroll' : 'Pause auto-scroll';
-  }
 
   function move(direction) {
     const max = Math.max(0, track.scrollWidth - track.clientWidth);
@@ -27,36 +21,23 @@ for (const carousel of document.querySelectorAll('[data-carousel]')) {
   }
 
   controls.hidden = false;
-  updateToggle();
   controls.querySelector('[data-carousel-prev]').addEventListener('click', () => move(-1));
   controls.querySelector('[data-carousel-next]').addEventListener('click', () => move(1));
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    lastInteraction = Date.now();
-    updateToggle();
-  });
-  reducedMotion.addEventListener('change', () => {
-    paused = reducedMotion.matches;
-    updateToggle();
-  });
-  for (const event of ['pointerdown', 'wheel', 'keydown']) {
+  for (const event of ['pointerdown', 'wheel', 'keydown', 'click']) {
     carousel.addEventListener(event, () => {
-      lastInteraction = Date.now();
+      manuallyNavigated = true;
     }, { passive: true });
   }
 
-  if (!('IntersectionObserver' in window)) {
-    toggle.hidden = true;
-    continue;
-  }
+  if (!('IntersectionObserver' in window)) continue;
 
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
   }).observe(track);
 
   window.setInterval(() => {
-    if (paused || !visible || document.hidden || carousel.matches(':focus-within')) return;
+    if (manuallyNavigated || reducedMotion.matches || !visible || document.hidden || carousel.matches(':focus-within')) return;
     if (canHover.matches && carousel.matches(':hover')) return;
-    if (Date.now() - lastInteraction >= interval) move(1);
+    move(1);
   }, interval);
 }
