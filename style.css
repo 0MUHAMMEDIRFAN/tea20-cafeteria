@@ -130,7 +130,7 @@ address{margin-top:1.2rem;font-style:normal}
 .menu-directory .pick-grid h2{font-size:1.4rem;letter-spacing:-.025em}
 .menu-directory .pick-grid section{min-width:0;scroll-margin-top:1rem}
 .menu-jump{display:flex;flex-wrap:wrap;gap:.55rem}
-.menu-jump a{display:inline-flex;align-items:center;min-height:44px;padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:700}
+.menu-jump :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:700}
 @media(max-width:740px){
   .has-mobile-order{padding-bottom:calc(4.25rem + env(safe-area-inset-bottom))}
   html:has(.has-mobile-order){scroll-padding-bottom:calc(4.25rem + env(safe-area-inset-bottom))}
@@ -157,7 +157,7 @@ address{margin-top:1.2rem;font-style:normal}
 .menu-search button{font-weight:750;cursor:pointer}
 .menu-search p{margin:.4rem 0 0;color:var(--muted);font-size:.9rem}
 .menu-jump{margin-top:1rem}
-.menu-jump a:hover{background:#f9e1ee}
+.menu-jump :is(a,button):hover{background:#f9e1ee}
 .menu-directory .pick-grid{align-items:start}
 .menu-directory .pick-grid section{border:1px solid var(--line);border-radius:.9rem;background:#fff;overflow:hidden}
 .menu-directory .pick-grid h2{padding:1rem;background:#f9e1ee}
@@ -167,12 +167,13 @@ address{margin-top:1.2rem;font-style:normal}
 .menu-directory .pick-grid a:hover,.menu-directory .pick-grid a:focus-visible{background:var(--cream)}
 .menu-directory .pick-grid a:focus-visible{outline-offset:-3px}
 .menu-directory .pick-grid a span{color:#8c0953}
-.menu-jump a[hidden]{display:none}
+.menu-jump button{font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.menu-jump button[aria-pressed="true"]{background:var(--dark);color:#fff;border-color:var(--dark)}
 @media(max-width:600px){
   .menu-intro{grid-template-columns:1fr}
   .menu-intro img{display:none}
   .menu-jump{flex-wrap:nowrap;overflow-x:auto;padding:.25rem .25rem .55rem}
-  .menu-jump a{flex:none}
+  .menu-jump :is(a,button){flex:none}
 }
 @media(max-width:370px){.site-header .brand img{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
