@@ -188,3 +188,6 @@ address{margin-top:1.2rem;font-style:normal}
 #order-list li{display:flex;align-items:center;gap:.4rem;border-bottom:1px solid var(--line);padding:.35rem 0}
 #order-list li span{flex:1}
 #order-list small{display:block;margin-top:.5rem}
+
+.order-method{display:grid;gap:.35rem;max-width:22rem;margin:1rem 0;font-weight:700}
+.order-method select{min-height:44px;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.6rem;font:inherit;color:var(--ink);background:white}
