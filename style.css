@@ -177,3 +177,14 @@ address{margin-top:1.2rem;font-style:normal}
 }
 @media(max-width:370px){.site-header .brand img{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.menu-directory .pick-grid li:not([hidden]){display:flex;align-items:center}
+.menu-directory .pick-grid li>a{flex:1;min-width:0}
+.dish-add,#order-list button{background:#fff;color:#741044;border:1px solid var(--line);border-radius:999px;min-height:44px;min-width:44px;padding:.35rem .65rem;font:inherit;font-weight:700;cursor:pointer}
+.dish-add{margin:.2rem .6rem .2rem 0;font-size:.88rem}
+#order-list{padding:1.25rem;border:1px solid var(--line);border-radius:1rem;background:white;margin:1rem 0;scroll-margin:1rem}
+#order-list h2{font-size:2rem}
+#order-list ul{list-style:none;padding:0}
+#order-list li{display:flex;align-items:center;gap:.4rem;border-bottom:1px solid var(--line);padding:.35rem 0}
+#order-list li span{flex:1}
+#order-list small{display:block;margin-top:.5rem}
