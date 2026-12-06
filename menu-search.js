@@ -60,6 +60,7 @@ for (const {section, button} of categories) {
 searchPanel.hidden = false;
 searchInput.addEventListener('input', updateResults);
 clearButton.addEventListener('click', () => {
+  if (categories.every(({section}) => section.hidden)) selectedCategory = null;
   searchInput.value = '';
   updateResults();
   searchInput.focus();
