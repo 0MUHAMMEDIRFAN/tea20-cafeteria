@@ -13,7 +13,11 @@ form.addEventListener('submit', (event) => {
     return;
   }
   const lines = ["Hi Tea 20! I'd like to order:", order];
-  if (fulfilment.value) lines.push(fulfilment.value);
+  if (fulfilment.value === 'Pickup') {
+    lines.push('For pickup at the Tea 20 Cafeteria main branch in Al Jurf, Ajman, please.');
+  } else if (fulfilment.value) {
+    lines.push(fulfilment.value);
+  }
   lines.push('Could you confirm availability and the total?');
   const chat = new URL('https://wa.me/971524257842');
   chat.searchParams.set('text', lines.join('\n'));
