@@ -38,7 +38,7 @@
       // Keep the current order in memory.
     }
     const lines = selected.map(dish => dish.quantity + ' × ' + dish.name);
-    if (method.value === 'Pickup') lines.push('For pickup, please.');
+    if (method.value === 'Pickup') lines.push('For pickup at the Tea 20 Cafeteria main branch in Al Jurf, Ajman, please.');
     if (method.value === 'Delivery') lines.push('Is delivery available to my area?');
     send.href = 'https://wa.me/971524257842?text=' + encodeURIComponent(
       ['Hi Tea 20! I would like to order:', ...lines, 'Please confirm the total and availability.'].join('\n')
