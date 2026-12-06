@@ -55,6 +55,7 @@
     link.after(add);
     const row = document.createElement('li');
     const label = document.createElement('span');
+    label.setAttribute('role', 'status');
     const less = document.createElement('button');
     less.type = 'button';
     less.textContent = '−';
