@@ -4,7 +4,7 @@ const clearButton = document.querySelector('#clear-dish-search');
 const resultStatus = document.querySelector('#dish-results');
 
 function normalize(text) {
-  return text.toLowerCase().replace(/parath?a|parotta/g, 'poratta').replace(/[^a-z0-9]+/g, ' ').trim();
+  return text.toLowerCase().replace(/parath?a|parotta/g, 'poratta').replace(/(\d)pcs\b/g, '$1 pcs').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 let selectedCategory = null;
