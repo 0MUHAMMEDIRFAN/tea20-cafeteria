@@ -16,35 +16,13 @@
 <meta property="og:url" content="https://tea-20.netlify.app/menu/">
 <meta property="og:image" content="https://tea-20.netlify.app/assets/family.webp">
 <meta property="og:image:alt" content="Tea 20 broasted chicken family meal">
-<link rel="stylesheet" href="/style.css?v=numbered2">
+<link rel="stylesheet" href="/style.css?v=whatsapp1">
 <script src="/menu-search.js" defer></script>
 <script src="/menu-order.js" defer></script>
 <style>
 .currency-definitions{position:absolute;overflow:hidden}
 .dirham-symbol{width:.96em;height:.835em;vertical-align:-.025em}
 .currency-unit{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* Menu action icons use the destination so switching to Your order also switches the icon. */
-.has-mobile-order{
---menu-icon-wa:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.5%2011.8a8.6%208.6%200%200%201-12.8%207.5l-4.2%201.2%201.2-4.2A8.6%208.6%200%201%201%2020.5%2011.8Z%22%2F%3E%3Cpath%20d%3D%22M7.5%203.5H5.3c-.9%200-1.6.8-1.5%201.7.6%207.9%206.8%2014.1%2014.7%2014.7.9.1%201.7-.6%201.7-1.5v-2.2l-4.3-2-1.7%201.8a13%2013%200%200%201-6.1-6.1l1.8-1.7-2.4-4.7Z%22%20transform%3D%22translate(5.4%205.3)%20scale(.55)%22%20stroke-width%3D%222.75%22%2F%3E%3C%2Fsvg%3E");
---menu-icon-phone:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7.5%203.5H5.3c-.9%200-1.6.8-1.5%201.7.6%207.9%206.8%2014.1%2014.7%2014.7.9.1%201.7-.6%201.7-1.5v-2.2l-4.3-2-1.7%201.8a13%2013%200%200%201-6.1-6.1l1.8-1.7-2.4-4.7Z%22%2F%3E%3C%2Fsvg%3E");
---menu-icon-pin:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%209c0%205-7%2011-7%2011S5%2014%205%209a7%207%200%201%201%2014%200Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%229%22%20r%3D%222.25%22%2F%3E%3C%2Fsvg%3E");
---menu-icon-cart:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204h2l2.4%2011h10.9l2-8H6%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2219%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2219%22%20r%3D%221%22%2F%3E%3C%2Fsvg%3E");
-}
-.has-mobile-order :is(.nav-order,.mobile-order a,#send-order)::before{
-  content:"";display:inline-block;width:1em;height:1em;flex:0 0 1em;
-  background:currentColor;-webkit-mask:var(--menu-action-icon) center/contain no-repeat;
-  mask:var(--menu-action-icon) center/contain no-repeat;
-}
-.has-mobile-order .nav-order{display:inline-flex;align-items:center;gap:.3em}
-.has-mobile-order .mobile-order a{gap:.3em;text-align:center}
-.has-mobile-order :is(.nav-order,.mobile-order a)[href^="https://wa.me/"],.has-mobile-order #send-order{--menu-action-icon:var(--menu-icon-wa)}
-.has-mobile-order :is(.nav-order,.mobile-order a)[href="#order-list"]{--menu-action-icon:var(--menu-icon-cart)}
-.has-mobile-order .mobile-order a[href^="tel:"]{--menu-action-icon:var(--menu-icon-phone)}
-.has-mobile-order .mobile-order a[href^="https://www.google.com/maps/"]{--menu-action-icon:var(--menu-icon-pin)}
-@media(max-width:360px){
-  .has-mobile-order .mobile-order{gap:.3rem;padding-inline:.65rem}
-  .has-mobile-order .mobile-order a{padding-inline:.35rem}
-}
 </style>
 </head>
 <body class="has-mobile-order">
