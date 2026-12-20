@@ -1,6 +1,7 @@
 :root{color-scheme:light;--ink:#311326;--dark:#42072b;--cream:#fff8fb;--muted:#6b4f60;--lime:#ffacd6;--pink:#ff92cd;--line:#dfc5d4;--pad:clamp(1.1rem,4vw,3rem)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overscroll-behavior-x:none}
+body.has-mobile-order{overflow-x:clip}
 body{margin:0;background:var(--cream);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
 a{color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #aa095f;outline-offset:4px}
@@ -14,7 +15,7 @@ header,footer{background:var(--dark)}
 body:has(.hero){background:linear-gradient(var(--dark) 0 36rem,var(--cream) 36rem)}
 main{background:var(--cream)}
 .hero{position:relative;display:grid;grid-template-columns:1fr 1.06fr;gap:clamp(2rem,5vw,5rem);align-items:center;padding-block:clamp(2rem,5vw,4rem);isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0 calc((100vw - 100%)/-2);background:var(--dark);z-index:-1}
+.hero.shell{width:100%;padding-inline:max(var(--pad),calc((100% - 76rem)/2));background:var(--dark)}
 .brand{font-weight:950;line-height:.9;letter-spacing:-.08em;font-size:2rem;text-decoration:none;display:inline-block}
 .brand span{color:var(--pink)}
 .brand small{display:block;font-size:.48rem;letter-spacing:.23em;margin-top:.4rem}
@@ -142,6 +143,7 @@ address{margin-top:1.2rem;font-style:normal}
 .site-header .top{gap:.7rem}
 .site-header .brand{flex:none}
 .site-header a[aria-current="page"]{text-decoration:underline;text-underline-offset:.35em;color:var(--pink)}
+.site-header nav{min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:0}
 .site-header nav a{display:inline-flex;align-items:center;min-height:44px}
 .site-header nav a:hover{text-decoration:underline;text-underline-offset:.3em}
 .menu-directory{padding-block:clamp(1.4rem,4vw,3.5rem) 4rem}
@@ -211,14 +213,29 @@ address{margin-top:1.2rem;font-style:normal}
   mask:var(--menu-action-icon) center/contain no-repeat;
 }
 .has-mobile-order .nav-order{display:inline-flex;align-items:center;gap:.3em}
-.has-mobile-order .mobile-order a{gap:.3em;text-align:center}
+.has-mobile-order .mobile-order a{gap:.3em;text-align:center;min-width:0;overflow-wrap:anywhere}
+@media(max-width:740px){
+  .hero,.order-grid,.visit,.review-block,.pick-grid{grid-template-columns:minmax(0,1fr)}
+  .has-mobile-order .mobile-order{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mobile-order a{padding-inline:.25rem}
+  .order-grid form,.order-method,.order-method select{min-width:0;max-width:100%}
+  .button,#order-list li span{max-width:100%;overflow-wrap:anywhere}
+  .menu-jump,.carousel-track{overscroll-behavior-x:contain}
+}
+@media(max-width:28rem){
+  .has-mobile-order .mobile-order{padding-inline:.5rem;gap:.35rem}
+  .has-mobile-order .mobile-order a{flex-direction:column;gap:.15em;line-height:1.2;padding:.35rem .1rem}
+  .has-mobile-order{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+  .site-header nav{font-size:.82rem;column-gap:.5rem}
+  .site-header .nav-order{padding-inline:.55rem}
+}
 .has-mobile-order :is(.nav-order,.mobile-order a)[href^="https://wa.me/"],.has-mobile-order #send-order{--menu-action-icon:var(--menu-icon-wa)}
 .has-mobile-order :is(.nav-order,.mobile-order a)[href="#order-list"]{--menu-action-icon:var(--menu-icon-cart)}
 .has-mobile-order .mobile-order a[href^="tel:"]{--menu-action-icon:var(--menu-icon-phone)}
 .has-mobile-order .mobile-order a[href^="https://www.google.com/maps/"]{--menu-action-icon:var(--menu-icon-pin)}
 @media(max-width:360px){
   .has-mobile-order .mobile-order{gap:.3rem;padding-inline:.65rem}
-  .has-mobile-order .mobile-order a{padding-inline:.35rem}
+
 }
 
 /* WhatsApp actions retain the site's typography but use a distinct green. */
