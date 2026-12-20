@@ -14,7 +14,7 @@ form.addEventListener('submit', (event) => {
   }
   const lines = ["Hi Tea 20! I'd like to order:", order];
   if (fulfilment.value === 'Pickup') {
-    lines.push('For pickup at the Tea 20 Cafeteria main branch in Al Jurf, Ajman, please.');
+    lines.push('For pickup at Tea 20 Cafeteria in Al Jurf 2, Ajman, please.');
   } else if (fulfilment.value) {
     lines.push(fulfilment.value);
   }

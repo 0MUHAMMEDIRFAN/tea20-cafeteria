@@ -1,0 +1,20 @@
+{
+  "name": "Tea 20 Cafeteria — Al Jurf, Ajman",
+  "short_name": "Tea 20",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#42072b",
+  "background_color": "#fff8fb",
+  "icons": [
+    {
+      "src": "/assets/icon-192.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    },
+    {
+      "src": "/assets/icon-512.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

@@ -252,3 +252,16 @@ address{margin-top:1.2rem;font-style:normal}
   display:inline-flex;align-items:center;gap:.35em;color:#07563e;background:#e0f6e9;border-color:#b1ddc6;
 }
 .has-mobile-order .feature-card-action a[href^="https://wa.me/"]:hover{color:#054331;background:#cbeedb}
+
+.shop-map{width:100%;min-height:21rem;border:0;border-radius:1rem}
+.local-footer{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:2rem;padding-block:2.5rem}
+.local-footer nav,.local-links{display:grid;gap:.65rem;justify-items:start;align-content:start;font-size:1rem}
+.local-footer address{color:inherit}
+.local-page{padding-block:2rem 4rem}
+.local-page .pick-grid h2{font-size:2rem}
+.local-page .pick-grid section{background:white;border:1px solid var(--line);border-radius:1rem;padding:1rem;min-width:0}
+.local-page .menu-intro img{object-fit:contain;background:var(--dark)}
+.local-page .dish-price{white-space:nowrap;color:#8c0953;font-weight:700}
+.has-mobile-order .review-invite .button.green::before{display:none}
+@media(max-width:850px){.local-footer{grid-template-columns:1fr}.local-page .pick-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:740px){.has-mobile-order .mobile-order a{flex-direction:column;line-height:1.15;gap:.15em;padding-block:.35rem}.has-mobile-order{padding-bottom:calc(6rem + env(safe-area-inset-bottom))}}
