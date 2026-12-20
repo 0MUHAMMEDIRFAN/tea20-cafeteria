@@ -191,3 +191,6 @@ address{margin-top:1.2rem;font-style:normal}
 
 .order-method{display:grid;gap:.35rem;max-width:22rem;margin:1rem 0;font-weight:700}
 .order-method select{min-height:44px;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.6rem;font:inherit;color:var(--ink);background:white}
+
+.menu-directory .pick-grid li>a{flex-wrap:wrap;gap:.2rem .6rem;overflow-wrap:anywhere}
+.menu-directory .pick-grid li>a span{font-weight:700;font-size:.9rem;white-space:nowrap}

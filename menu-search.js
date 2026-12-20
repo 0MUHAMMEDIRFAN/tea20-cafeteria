@@ -29,7 +29,9 @@ function updateResults() {
     button.setAttribute('aria-pressed', String(selected));
     let hasMatches = false;
     for (const {element, keywords} of items) {
-      const matches = showCategory && terms.every(term => keywords.includes(term));
+      const matches = showCategory && terms.every(term => /^\d+$/.test(term)
+        ? element.dataset.number === term
+        : keywords.includes(term));
       element.hidden = !matches;
       if (matches) {
         total += 1;
