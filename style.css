@@ -1,7 +1,9 @@
 :root{color-scheme:light;--ink:#311326;--dark:#42072b;--cream:#fff8fb;--muted:#6b4f60;--lime:#ffacd6;--pink:#ff92cd;--line:#dfc5d4;--pad:clamp(1.1rem,4vw,3rem)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;overscroll-behavior-x:none}
-body.has-mobile-order{overflow-x:clip}
+/* Keep the accessible currency text inside its price, even on offscreen cards. */
+.dish-price,.feature-card-action strong,.carousel-track{position:relative}
+.dish-price .currency-unit,.feature-card-action .currency-unit{inset:0 auto auto 0;margin:0}
 body{margin:0;background:var(--cream);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
 a{color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #aa095f;outline-offset:4px}
