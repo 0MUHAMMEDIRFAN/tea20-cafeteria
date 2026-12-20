@@ -194,3 +194,6 @@ address{margin-top:1.2rem;font-style:normal}
 
 .menu-directory .pick-grid li>a{flex-wrap:wrap;gap:.2rem .6rem;overflow-wrap:anywhere}
 .menu-directory .pick-grid li>a span{font-weight:700;font-size:.9rem;white-space:nowrap}
+
+.pick-grid li[data-number]>a .dish-title{color:inherit;font:inherit;white-space:normal;overflow-wrap:anywhere}
+.pick-grid .dish-title b{color:#8c0953;font-size:.92em;font-weight:900;font-variant-numeric:tabular-nums;margin-inline-end:.3em}
