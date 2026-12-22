@@ -14,23 +14,16 @@ export function startDrops(){
     strip.height=strip.clientHeight*d;
     c.scale(d,d);
     const x=strip.clientWidth-Math.min(29,document.documentElement.clientWidth*.025);
-    stops=[];
-    let delay=0;
-    sections.forEach((section,i)=>{
-      const top=section.getBoundingClientRect().top+scrollY;
+    // The pool at the top of the facts strip feeds one fall per section.
+    const first=sections[0].getBoundingClientRect().top+scrollY;
+    stops=[{x,y:first,delay:0}];
+    for(const section of sections){
+      const y=section.getBoundingClientRect().bottom+scrollY;
       const previous=stops.at(-1);
-      if(previous){
-        // Long menu sections get intermediate drops instead of one long fall.
-        const steps=Math.ceil((top-previous.y)/540);
-        for(let j=1;j<=steps;j++){
-          const from=stops.at(-1);
-          const y=previous.y+(top-previous.y)*j/steps;
-          from.duration=Math.sqrt(2*(y-from.y)/1350);
-          delay+=from.duration+.29;
-          stops.push({x:x+2*Math.sin(i+j),y,delay});
-        }
-      }else stops.push({x,y:top,delay});
-    });
+      if(y<=previous.y) continue;
+      previous.duration=Math.sqrt(2*(y-previous.y)/1350);
+      stops.push({x,y,delay:previous.delay+previous.duration+.29});
+    }
   }
   function bead(x,y,r,h){
     c.beginPath();
@@ -58,18 +51,19 @@ export function startDrops(){
       const top=a.y-offset, bottom=b.y-offset;
       if(bottom<-30 || top>innerHeight+40) continue;
       // Keep the cadence linked from one ledge to the next, even after a fast scroll.
-      const t=(elapsed+48-a.delay)%1.6;
+      const interval=1.6;
+      const age=(elapsed+interval-a.delay%interval)%interval;
       const size=3.1+.75*Math.sin(i*4);
-      if(t<.29) bead(a.x,top+t*19,size*(.4+2*t),1.7+13*t);
-      else if(t<.29+a.duration){
-        const f=(t-.29)/a.duration;
-        const x=a.x+(b.x-a.x)*f;
-        const y=top+5+(bottom-top-5)*f*f;
-        bead(x,y,size,4+f*2.6);
-        if(f>.25) bead(x-1,y-8-14*f,1.4,2.2);
-      }else{
-        const f=(t-.29-a.duration)/.35;
-        if(f<1){
+      // More than one bead can be in flight over a tall section.
+      for(let t=age;t<.29+a.duration+.35;t+=interval){
+        if(t<.29) bead(a.x,top+t*19,size*(.4+2*t),1.7+13*t);
+        else if(t<.29+a.duration){
+          const f=(t-.29)/a.duration;
+          const y=top+5+(bottom-top-5)*f*f;
+          bead(a.x,y,size,4+f*2.6);
+          if(f>.25) bead(a.x-1,y-8-14*f,1.4,2.2);
+        }else{
+          const f=(t-.29-a.duration)/.35;
           bead(b.x,bottom,4+f*6,2.5-f*1.8);
           for(let j=-1;j<=1;j+=2){
             bead(b.x+j*10*f,bottom-(76+j*14)*f*(1-f),1.8-f,2-f);

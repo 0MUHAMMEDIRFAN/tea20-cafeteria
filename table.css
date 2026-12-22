@@ -197,9 +197,9 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
 @media(max-width:960px){.guide-pair{grid-template-columns:1fr}}
 @media(max-width:480px){.guide-pair a{grid-template-columns:1fr}.guide-pair img{height:10rem}}
 
-.drip{position:absolute;bottom:0;z-index:2;width:7px;pointer-events:none}
+.drip{position:absolute;bottom:100%;z-index:2;width:0;pointer-events:none}
 .drip::before,.drip::after{
-  content:"";position:absolute;left:0;top:0;width:7px;height:10px;border-radius:55% 55% 50% 50%;
+  content:"";position:absolute;left:0;top:0;translate:-50% -50%;width:7px;height:10px;border-radius:55% 55% 50% 50%;
   background:radial-gradient(ellipse at 32% 29%,#fff5ce 4%,#f2ac52 21%,#b6561d 65%,#743007);
   animation:chai-drop 1.6s infinite
 }
@@ -207,7 +207,7 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
 @keyframes chai-drop{
   0%{transform:scale(.25);animation-timing-function:ease-in-out}
   32%{top:0;transform:scale(.9,1.15);animation-timing-function:cubic-bezier(.5,0,.83,.6)}
-  77%{top:calc(100% - 8px);transform:scale(.82,1.35);opacity:1}
-  82%,100%{top:calc(100% - 5px);transform:scale(2,.35);opacity:0}
+  77%{top:100%;transform:scale(.82,1.35);opacity:1}
+  82%,100%{top:100%;transform:scale(2,.35);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.drip,.chai-trail,.spill{display:none}}

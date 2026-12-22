@@ -83,8 +83,8 @@ export async function prepare(canvas,spill) {
   const runoff = makeRunoff(spill,canvas.parentElement);
   let last,lastLevel,stopDrops;
   function draw(p,level){
-    if(level>=.9 && !stopDrops) stopDrops=startDrops();
     runoff(level);
+    if(level>=.98 && !stopDrops) stopDrops=startDrops();
     if(last===p && lastLevel===level) return;
     lastLevel=level;
     last=p;
@@ -176,6 +176,7 @@ function makeRunoff(canvas,glass){
     const radius=(sides[1][36][0]-x)/2;
     oval(x+radius,y,radius,radius*.69,'#c46b2c');
     oval(x+radius*.5,y,radius*.22,radius*.24,'#ffd88a');
+    return {x:x+radius,y};
   }
   return p=>{
     if(p<=.47){
@@ -198,10 +199,6 @@ function makeRunoff(canvas,glass){
     const scale=rect.width/710;
     const edge=(area.bottom-9-rect.top)/scale;
     drip.hidden=p<.98;
-    if(!drip.hidden){
-      drip.style.left=rect.left-area.left+605*scale+'px';
-      drip.style.height=(edge-662)*scale+'px';
-    }
     c.save();
     c.setTransform(d*scale,0,0,d*scale,d*(rect.left-area.left),d*(rect.top-area.top));
     const surge=step(.47,.56,p)*(1-.59*step(.88,1,p));
@@ -226,9 +223,14 @@ function makeRunoff(canvas,glass){
       const out=step(.76,.88,p);
       // Break the last continuous stream into beads as the kettle leaves.
       const tail=1-step(.94,.985,p);
-      ribbon([591,647,622,655,611+drift,edge-65,615,edge],30*surge,out*(.10+.90*tail),p);
+      const tip=ribbon([591,647,622,655,611+drift,edge-65,615,edge],30*surge,out*(.10+.90*tail),p);
+      if(!drip.hidden){
+        // Use the exact end of the curved spill, including the scaled glass and sticky offset.
+        drip.style.left=rect.left-area.left+tip.x*scale+'px';
+        drip.style.height=(edge-tip.y)*scale+'px';
+      }
       if(hit){
-        const spread=step(.88,1,p);
+        const spread=step(.88,.98,p);
         const w=Math.max(430,(area.right-rect.left)/scale-578)*spread;
         oval(615,edge,w,14*hit,'#9d4319');
         oval(615,edge-3,w*.97,11*hit,'#d57b35');
