@@ -234,7 +234,7 @@ address{margin-top:1.2rem;font-style:normal}
 .has-mobile-order :is(.nav-order,.mobile-order a)[href^="https://wa.me/"],.has-mobile-order #send-order{--menu-action-icon:var(--menu-icon-wa)}
 .has-mobile-order :is(.nav-order,.mobile-order a)[href="#order-list"]{--menu-action-icon:var(--menu-icon-cart)}
 .has-mobile-order .mobile-order a[href^="tel:"]{--menu-action-icon:var(--menu-icon-phone)}
-.has-mobile-order .mobile-order a[href^="https://www.google.com/maps/"]{--menu-action-icon:var(--menu-icon-pin)}
+.has-mobile-order .mobile-order a[href^="https://maps.google.com/maps"]{--menu-action-icon:var(--menu-icon-pin)}
 @media(max-width:360px){
   .has-mobile-order .mobile-order{gap:.3rem;padding-inline:.65rem}
 
