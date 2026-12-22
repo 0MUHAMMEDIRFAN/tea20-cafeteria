@@ -1,3 +1,5 @@
+import {startDrops} from './drops.js';
+
 // Coordinates are in the empty glass image's 710 x 780 space.
 // The canvas extends above and right so the spout and liquid share one origin.
 const step = (a,b,p)=>{
@@ -79,42 +81,24 @@ export async function prepare(canvas,spill) {
   }
 
   const runoff = makeRunoff(spill,canvas.parentElement);
-  let last;
-  function draw(p){
-    runoff(p);
-    if(last===p) return;
+  let last,lastLevel,stopDrops;
+  function draw(p,level){
+    if(level>=.9 && !stopDrops) stopDrops=startDrops();
+    runoff(level);
+    if(last===p && lastLevel===level) return;
+    lastLevel=level;
     last=p;
     ctx.clearRect(0,-780,1420,1560);
-    canvas.parentElement.classList.toggle('brewing',p>0);
-    if (!p) return;
+    canvas.parentElement.classList.toggle('brewing',level>0);
+    if (!level) return;
     ctx.drawImage(glass,0,0);
     const enter=step(0,.17,p)*(1-step(.9,1,p));
     const tilt=step(.09,.24,p)*(1-step(.82,.94,p));
     const flow=step(.185,.24,p)*(1-step(.82,.9,p));
     // The served glass starts one finger below the lip.
-    const y=144-70*step(.23,.48,p);
+    const y=144-70*step(.23,.48,level);
+    canvas.parentElement.style.setProperty('--surface',y/7.8+'%');
     tea(y,flow,p);
-    // Wisps emerge as the kettle lifts away.
-    if(p>.82 || p<.2){
-      ctx.save();
-      ctx.globalAlpha=1-step(0,.2,p)+step(.82,.98,p);
-      ctx.translate(0,y-144);
-      for(let i=0;i<3;i++){
-        const x=cx-83+i*83;
-        const drift=Math.sin(p*20+i)*37;
-        const mist=ctx.createLinearGradient(0,100,0,-105);
-        mist.addColorStop(0,'#fffefa00');
-        mist.addColorStop(.48,'#ffffffac');
-        mist.addColorStop(1,'#ffffff00');
-        ctx.beginPath();
-        ctx.moveTo(x,100);
-        ctx.bezierCurveTo(x+drift,33,x-drift,-10,x+drift,-105);
-        ctx.bezierCurveTo(x-drift+35,-10,x+drift+18,33,x,100);
-        ctx.fillStyle=mist;
-        ctx.fill();
-      }
-      ctx.restore();
-    }
     if(!enter) return;
     const x=403+685*(1-enter);
     const top=-134-165*(1-enter)-32*tilt;
@@ -145,13 +129,19 @@ export async function prepare(canvas,spill) {
       }
     }
   }
-  return {draw,dispose(){draw(0)}};
+  return {draw,dispose(){
+    stopDrops?.();
+    runoff(0);
+    ctx.clearRect(0,-780,1420,1560);
+    canvas.parentElement.classList.remove('brewing');
+  }};
 }
 
 // The spill is anchored to the next section. Measure the transformed glass
 // against that canvas so the stream stays attached as the sticky hero releases.
 function makeRunoff(canvas,glass){
   const c=canvas.getContext('2d');
+  const drip=canvas.parentElement.querySelector('.drip');
   let painted=false;
   function oval(x,y,w,h,color){
     c.fillStyle=color;
@@ -190,6 +180,7 @@ function makeRunoff(canvas,glass){
   return p=>{
     if(p<=.47){
       if(painted) c.clearRect(0,0,canvas.width,canvas.height);
+      drip.hidden=true;
       painted=false;
       return;
     }
@@ -198,7 +189,7 @@ function makeRunoff(canvas,glass){
     const key=[p,rect.left,rect.top-area.top,rect.width,area.width,area.height].join(',');
     if(painted===key) return;
     painted=key;
-    const d=Math.min(2,devicePixelRatio,2048/area.width);
+    const d=Math.min(2,devicePixelRatio,1920/area.width,2200/area.height);
     if(canvas.width!==Math.round(area.width*d) || canvas.height!==Math.round(area.height*d)){
       canvas.width=Math.round(area.width*d);
       canvas.height=Math.round(area.height*d);
@@ -206,6 +197,11 @@ function makeRunoff(canvas,glass){
     c.clearRect(0,0,canvas.width,canvas.height);
     const scale=rect.width/710;
     const edge=(area.bottom-9-rect.top)/scale;
+    drip.hidden=p<.98;
+    if(!drip.hidden){
+      drip.style.left=rect.left-area.left+605*scale+'px';
+      drip.style.height=(edge-662)*scale+'px';
+    }
     c.save();
     c.setTransform(d*scale,0,0,d*scale,d*(rect.left-area.left),d*(rect.top-area.top));
     const surge=step(.47,.56,p)*(1-.59*step(.88,1,p));
@@ -221,21 +217,23 @@ function makeRunoff(canvas,glass){
       oval(510,643,131*pool,29*pool,'#cf702e');
       oval(500,641,94*pool,18*pool,'#e8994e');
       oval(481,640,24*pool,5*pool,'#ffcf8b');
-      for(let i=0;i<15;i++){
+      for(let i=0;i<15 && p<.99;i++){
         const t=(p*10+i*.37)%1;
         oval(475+Math.cos(i*7)*89*t,640-166*t*(1-t),4*pool,5*pool,'#bc551d');
       }
     }
     if(p>.76){
       const out=step(.76,.88,p);
-      ribbon([591,647,622,655,611+drift,edge-65,615,edge],30*surge,out,p);
+      // Break the last continuous stream into beads as the kettle leaves.
+      const tail=1-step(.94,.985,p);
+      ribbon([591,647,622,655,611+drift,edge-65,615,edge],30*surge,out*(.10+.90*tail),p);
       if(hit){
         const spread=step(.88,1,p);
-        const w=430*spread;
+        const w=Math.max(430,(area.right-rect.left)/scale-578)*spread;
         oval(615,edge,w,14*hit,'#9d4319');
         oval(615,edge-3,w*.97,11*hit,'#d57b35');
         oval(615,edge-6,w*.8,4*hit,'#f5ae63');
-        for(let i=0;i<19;i++){
+        for(let i=0;i<19 && p<.99;i++){
           const t=(i*.61+p*4)%1;
           const x=615+Math.cos(i*11)*180*t;
           const y=edge-5-(180+120*Math.sin(i*4))*t*(1-t);

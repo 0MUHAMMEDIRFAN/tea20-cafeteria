@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+
 Sitemap: https://tea-20.netlify.app/sitemap.xml

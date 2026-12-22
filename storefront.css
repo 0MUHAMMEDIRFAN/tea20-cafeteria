@@ -1,9 +1,9 @@
-.storefront{position:relative;background:#f6e8db;min-width:0;width:100%;align-self:center}
+.storefront{position:relative;background:#454342;min-width:0;width:100%;align-self:center}
 .storefront>img,.local-page .storefront>img{aspect-ratio:1280/1229}
 .storefront [hidden],.local-page .storefront [hidden]{display:none}
 .shop-window{
   position:absolute;inset:0;overflow:hidden;pointer-events:none;
-  background:linear-gradient(145deg,#fff5e4,#efcca4)
+  background:radial-gradient(ellipse at 30% 5%,#797673,#474543 65%,#302e2d)
 }
 .shop-model>div:not(.shop-wall){opacity:var(--details)}
 .shop-scale{

@@ -75,6 +75,7 @@ function dockDish(card,box){
   });
 }
 
+let highWater=0;
 const spill = document.querySelector('.spill');
 function updateBrew(box) {
   if (light) return;
@@ -88,24 +89,27 @@ function updateBrew(box) {
   const p = phone ? clamp(-copyEnd / Math.max(1,track))
     : pinned ? clamp(-box.top/(box.height-hero.offsetHeight))
     : clamp((135-chai.getBoundingClientRect().top)/210);
+  highWater=Math.max(highWater,p);
   const pouring = ease(clamp(p/.16))*(1-ease(clamp((p-.88)/.12)));
   const scale = 1-pouring*(phone ? .13 : .33);
   glass.style.transform = 'translateY('+(pouring*(phone ? 12 : 21))+'%) scale('+scale+')';
   brew.style.setProperty('--caption',pouring*(phone ? 5 : 0)+'svh');
   brew.style.setProperty('--pour',p*100+'%');
-  brew.style.setProperty('--label',1-ease(clamp((p-.63)/.14)));
+  brew.style.setProperty('--label',1-ease(clamp((highWater-.63)/.14)));
   if (stamp && pour) {
-    const settle = ease(clamp((p-.53)/.45));
+    const settle = ease(clamp((highWater-.53)/.45));
     stamp.style.opacity = settle;
     stamp.style.transform = `translateY(${-85*(1-settle)}%) rotateX(${60*(1-settle)}deg) scale(${1.5-.5*settle})`;
   }
   if (!loading && !pour && !light) {
     loading = import('./pour.js').then(({prepare})=>prepare(canvas,spill)).then(effect=>{
       if (motion.matches) pour = effect;
+      else effect.dispose();
+      if(pour && highWater===1 && !visible.has(brew)) pour.draw(1,1);
       schedule();
     }).catch(()=>{ /* Keep the still life when the optional effect is unavailable. */ });
   }
-  if (pour) pour.draw(p);
+  if (pour) pour.draw(p,highWater);
 }
 
 function paint() {
@@ -168,7 +172,13 @@ if (scenes.length && 'IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries=>{
     for (const entry of entries) {
       if (entry.isIntersecting) visible.add(entry.target);
-      else visible.delete(entry.target);
+      else {
+        visible.delete(entry.target);
+        if(entry.target===brew && entry.boundingClientRect.bottom<0 && motion.matches){
+          highWater=1;
+          pour?.draw(1,1);
+        }
+      }
     }
     schedule();
   },{rootMargin:'90px'});
