@@ -15,5 +15,5 @@ Serve the repository root over HTTP so the browser can import the local JavaScri
 
 - `table.css` defines the static compositions and loads DM Sans and Fraunces. Their licenses are in `assets/`.
 - `table.js` uses native scroll positions to move separate food layers. Reduced motion leaves the still compositions in place.
-- `pour.js` draws the last part of the chai pour with WebGL2 over the responsive glass image. The glass and the featured shawarma and drink layers are generated illustrations. If you replace the glass artwork, check the rim alignment at the start, middle and end of the pour.
+- `pour.js` draws the last part of the chai pour with WebGL2 over the responsive glass image. The glass and the featured shawarma and drink layers are generated illustrations. When updating the glass, export the 540px, 740px and 1060px WebP sizes and check the rim alignment at the start, middle and end of the pour.
 - When changing the menu, check the featured dishes against the full menu and test the WhatsApp draft without sending an order. The call and WhatsApp numbers are separate.
