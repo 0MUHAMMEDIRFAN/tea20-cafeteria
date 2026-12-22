@@ -5,10 +5,11 @@ const step = (a,b,p)=>{
   return t*t*(3-2*t);
 };
 
-export async function prepare(canvas) {
+export async function prepare(canvas,spill) {
   const kettle = new Image();
   kettle.src = '/assets/kettle.webp';
-  const glass = canvas.parentElement.querySelector('img');
+  const glass = new Image();
+  glass.src = '/assets/glass.webp';
   await Promise.all([kettle.decode(),glass.decode()]);
   const ctx = canvas.getContext('2d');
   canvas.width = 1420;
@@ -77,23 +78,27 @@ export async function prepare(canvas) {
     }
   }
 
+  const runoff = makeRunoff(spill,canvas.parentElement);
   let last;
   function draw(p){
+    runoff(p);
     if(last===p) return;
     last=p;
     ctx.clearRect(0,-780,1420,1560);
+    canvas.parentElement.classList.toggle('brewing',p>0);
     if (!p) return;
+    ctx.drawImage(glass,0,0);
     const enter=step(0,.17,p)*(1-step(.9,1,p));
     const tilt=step(.09,.24,p)*(1-step(.82,.94,p));
     const flow=step(.185,.24,p)*(1-step(.82,.9,p));
-    const fill=Math.min(1,Math.max(0,(p-.23)/.64));
-    // A tapered glass fills faster near the base.
-    const y=598-454*(1.39*fill-.39*fill*fill);
-    if (fill) tea(y,flow,p);
+    // The served glass starts one finger below the lip.
+    const y=144-70*step(.23,.48,p);
+    tea(y,flow,p);
     // Wisps emerge as the kettle lifts away.
-    if(p>.82){
+    if(p>.82 || p<.2){
       ctx.save();
-      ctx.globalAlpha=step(.82,.98,p);
+      ctx.globalAlpha=1-step(0,.2,p)+step(.82,.98,p);
+      ctx.translate(0,y-144);
       for(let i=0;i<3;i++){
         const x=cx-83+i*83;
         const drift=Math.sin(p*20+i)*37;
@@ -141,4 +146,104 @@ export async function prepare(canvas) {
     }
   }
   return {draw,dispose(){draw(0)}};
+}
+
+// The spill is anchored to the next section. Measure the transformed glass
+// against that canvas so the stream stays attached as the sticky hero releases.
+function makeRunoff(canvas,glass){
+  const c=canvas.getContext('2d');
+  let painted=false;
+  function oval(x,y,w,h,color){
+    c.fillStyle=color;
+    c.beginPath();
+    c.ellipse(x,y,w,h,0,0,Math.PI*2);
+    c.fill();
+  }
+  function ribbon(points,width,progress,phase){
+    const [x0,y0,x1,y1,x2,y2,x3,y3]=points;
+    const sides=[[],[]];
+    for(let i=0;i<=36;i++){
+      const t=Math.min(1,progress)*i/36, u=1-t;
+      const x=u*u*u*x0+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x3;
+      const y=u*u*u*y0+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y3;
+      const ripple=Math.sin(phase*73-t*24)*.07;
+      const radius=width*(.34+.24*u*u+ripple+.19*step(.87,1,i/36));
+      sides[0].push([x-radius,y]);
+      sides[1].push([x+radius,y]);
+    }
+    function band(left,right,color){
+      c.beginPath();
+      for(let i=0;i<=36;i++) c.lineTo(sides[0][i][0]*(1-left)+sides[1][i][0]*left,sides[0][i][1]);
+      for(let i=36;i>=0;i--) c.lineTo(sides[0][i][0]*(1-right)+sides[1][i][0]*right,sides[0][i][1]);
+      c.fillStyle=color;
+      c.fill();
+    }
+    band(0,1,'#954116e8');
+    band(.06,.88,'#cf702e');
+    band(.12,.59,'#e28b40');
+    band(.16,.26,'#ffdc93');
+    const [x,y]=sides[0][36];
+    const radius=(sides[1][36][0]-x)/2;
+    oval(x+radius,y,radius,radius*.69,'#c46b2c');
+    oval(x+radius*.5,y,radius*.22,radius*.24,'#ffd88a');
+  }
+  return p=>{
+    if(p<=.47){
+      if(painted) c.clearRect(0,0,canvas.width,canvas.height);
+      painted=false;
+      return;
+    }
+    const rect=glass.getBoundingClientRect();
+    const area=canvas.getBoundingClientRect();
+    const key=[p,rect.left,rect.top-area.top,rect.width,area.width,area.height].join(',');
+    if(painted===key) return;
+    painted=key;
+    const d=Math.min(2,devicePixelRatio,2048/area.width);
+    if(canvas.width!==Math.round(area.width*d) || canvas.height!==Math.round(area.height*d)){
+      canvas.width=Math.round(area.width*d);
+      canvas.height=Math.round(area.height*d);
+    }
+    c.clearRect(0,0,canvas.width,canvas.height);
+    const scale=rect.width/710;
+    const edge=(area.bottom-9-rect.top)/scale;
+    c.save();
+    c.setTransform(d*scale,0,0,d*scale,d*(rect.left-area.left),d*(rect.top-area.top));
+    const surge=step(.47,.56,p)*(1-.59*step(.88,1,p));
+    const fall=step(.47,.69,p);
+    const pool=step(.66,.79,p);
+    const hit=step(.88,.95,p);
+    const drift=3*Math.sin(p*70);
+    // Chai follows the taper and splits around a flute.
+    ribbon([509,92,550+drift,121,472,450,473,644],38*surge,fall,p);
+    if(p>.52) ribbon([481,97,501,143,449+drift,404,444,637],14*surge,step(.52,.75,p),p);
+    if(pool){
+      oval(510,646,135*pool,32*pool,'#8e3a12cc');
+      oval(510,643,131*pool,29*pool,'#cf702e');
+      oval(500,641,94*pool,18*pool,'#e8994e');
+      oval(481,640,24*pool,5*pool,'#ffcf8b');
+      for(let i=0;i<15;i++){
+        const t=(p*10+i*.37)%1;
+        oval(475+Math.cos(i*7)*89*t,640-166*t*(1-t),4*pool,5*pool,'#bc551d');
+      }
+    }
+    if(p>.76){
+      const out=step(.76,.88,p);
+      ribbon([591,647,622,655,611+drift,edge-65,615,edge],30*surge,out,p);
+      if(hit){
+        const spread=step(.88,1,p);
+        const w=430*spread;
+        oval(615,edge,w,14*hit,'#9d4319');
+        oval(615,edge-3,w*.97,11*hit,'#d57b35');
+        oval(615,edge-6,w*.8,4*hit,'#f5ae63');
+        for(let i=0;i<19;i++){
+          const t=(i*.61+p*4)%1;
+          const x=615+Math.cos(i*11)*180*t;
+          const y=edge-5-(180+120*Math.sin(i*4))*t*(1-t);
+          oval(x,y,5*hit,7*hit,'#bb531e');
+          oval(x-1,y-2,2*hit,3*hit,'#ffc573');
+        }
+      }
+    }
+    c.restore();
+  };
 }

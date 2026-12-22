@@ -46,9 +46,11 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
   filter:blur(7px);transform:rotate(-4deg)
 }
 .glass canvas{position:absolute;left:0;bottom:0;width:200%;height:200%;pointer-events:none}
-.chai figcaption{translate:0 var(--caption,0);display:flex;justify-content:center;align-items:center;gap:.85rem;margin-top:2rem;color:#713e25}
+.chai figcaption{opacity:var(--label,1);translate:0 var(--caption,0);display:flex;justify-content:center;align-items:center;gap:.85rem;margin-top:2rem;color:#713e25}
 .chai figcaption span{width:4rem;height:2px;background:linear-gradient(to right,var(--berry) var(--pour,0%),#d8b791 0)}
-.facts{background:var(--ink);color:var(--cream)}
+.glass.brewing img{opacity:0}
+.facts{position:relative;background:var(--ink);color:var(--cream)}
+.spill{position:absolute;bottom:calc(100% - 9px);left:0;width:100%;height:100svh;pointer-events:none;z-index:2}
 .setting{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding-block:clamp(3.4rem,7vw,7rem)}
 .wraps{background:#f8e2c8}
 .dessert,.menu-intro:has(.cold){background:#e7eedb}

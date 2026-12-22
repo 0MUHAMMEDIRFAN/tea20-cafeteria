@@ -75,7 +75,7 @@ function dockDish(card,box){
   });
 }
 
-if (glass && light) glass.querySelector('img').src = '/assets/served.webp';
+const spill = document.querySelector('.spill');
 function updateBrew(box) {
   if (light) return;
   const pinned = brew.classList.contains('pinned');
@@ -93,13 +93,14 @@ function updateBrew(box) {
   glass.style.transform = 'translateY('+(pouring*(phone ? 12 : 21))+'%) scale('+scale+')';
   brew.style.setProperty('--caption',pouring*(phone ? 5 : 0)+'svh');
   brew.style.setProperty('--pour',p*100+'%');
+  brew.style.setProperty('--label',1-ease(clamp((p-.63)/.14)));
   if (stamp && pour) {
     const settle = ease(clamp((p-.53)/.45));
     stamp.style.opacity = settle;
     stamp.style.transform = `translateY(${-85*(1-settle)}%) rotateX(${60*(1-settle)}deg) scale(${1.5-.5*settle})`;
   }
   if (!loading && !pour && !light) {
-    loading = import('./pour.js').then(({prepare})=>prepare(canvas)).then(effect=>{
+    loading = import('./pour.js').then(({prepare})=>prepare(canvas,spill)).then(effect=>{
       if (motion.matches) pour = effect;
       schedule();
     }).catch(()=>{ /* Keep the still life when the optional effect is unavailable. */ });
