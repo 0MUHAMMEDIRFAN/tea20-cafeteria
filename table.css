@@ -32,7 +32,13 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
 .quick a::before{content:"";width:1.2em;height:1.2em;background:currentColor;mask:var(--menu-icon-phone) center/contain no-repeat}
 .quick a+a::before{mask:var(--menu-icon-pin) center/contain no-repeat}
 .chai{width:min(97%,68svh);justify-self:center;margin:0;position:relative}
-.glass{position:relative;isolation:isolate;transform-origin:50% 23%;perspective:900px}
+.glass{position:relative;isolation:isolate;transform-origin:50% 23%;perspective:900px;container-type:inline-size}
+.glass-mark{
+  position:absolute;inset:46% 0 auto;opacity:0;text-align:center;color:#fff5dd;
+  font:600 9.4cqw/.95 Fraunces,Georgia,serif;letter-spacing:-.06em;
+  text-shadow:0 .3cqw .55cqw #4b210c88;pointer-events:none;
+}
+.glass-mark em{display:block;font-size:.75em;font-weight:450}
 .glass img{mask-image:linear-gradient(transparent,#000 4.4%);display:block;width:100%;height:auto}
 .glass::before,.serving::before{
   content:"";position:absolute;inset:70% -9% -2% 6%;z-index:-1;
@@ -69,9 +75,38 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
 .feature-card{border-radius:.85rem;box-shadow:none}
 .feature-card-copy h3{font-size:1.55rem}
 .feature-card img{background:#260e12;height:clamp(10rem,14vw,14rem)}
+.card-slot{
+  background:#f6e8db;position:relative;perspective:680px;
+  overflow:clip;border-radius:.8rem .8rem 0 0;isolation:isolate;pointer-events:none
+}
+.card-slot img:first-child{border-radius:inherit;transform-origin:50% 100%}
+.card-slot img.card-layer{
+  background:none;position:absolute;inset:4% 0 auto;width:100%;height:92%;
+  opacity:0;object-fit:contain;filter:drop-shadow(.2rem .55rem .38rem #52240042)
+}
+.card-slot img.rolls{width:65%;left:5%;z-index:1}
+.card-slot img.fries{width:49%;left:46%;top:-3%}
+.card-slot .avocado,.card-slot .tender{padding-block:.2rem}
 .feature-card-action a{padding:.55rem .7rem;border-radius:.75rem}
 .order-section,.menu-directory .pick-grid h2,.menu-intro{background:#f6e8db}
 .menu-directory.section{padding-top:2rem}
+.menu-directory .pick-grid h2:has(.category-dish){
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  padding-block:.5rem;overflow:hidden;perspective:440px
+}
+.category-dish{width:min(30%,5rem);height:4.25rem;object-fit:contain;filter:drop-shadow(0 4px 3px #54260026)}
+@media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .category-dish{
+      animation:plate-item linear both;animation-timeline:view();
+      animation-range:entry 0% cover 32%
+    }
+    @keyframes plate-item{
+      from{transform:translate3d(52%,20%,70px) rotateY(-42deg) rotateZ(24deg)}
+      to{transform:none}
+    }
+  }
+}
 .menu-intro:has(.hot){background:#f8e2c8}
 .local-page .menu-intro{grid-template-columns:minmax(0,1fr) 35%;border-radius:.85rem}
 .storefront{overflow:hidden;border-radius:.85rem;margin:0}
@@ -100,7 +135,6 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
   .hero .actions .button{font-size:.88rem;gap:.4rem;padding:.72rem .65rem}
   .quick{display:none}
   .chai{width:min(82vw,41svh,22rem);margin:1rem 0}
-  .glass canvas{mask-image:linear-gradient(transparent 55%,#000 68%)}
   .chai figcaption{margin-top:1.3rem;font-size:.65rem}
   .course-copy h2{font-size:clamp(3.2rem,13vw,5rem)}
   .serving{width:min(88%,23rem);margin:0 auto 1rem}
@@ -111,6 +145,11 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
   .local-page .storefront{width:100%}
   .fact-inner{font-size:.83rem}
 }
+@media(max-width:740px) and (min-height:560px) and (prefers-reduced-motion:no-preference){
+  .phone-pour .hero.shell{display:flex;flex-direction:column;gap:1.15rem}
+  .phone-pour .hero::after{content:"";height:clamp(26rem,62svh,40rem)}
+  .phone-pour .chai{position:sticky;top:min(22svh,47vw,12.5rem)}
+}
 @media(max-width:520px){.feature-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){
   .dish-add,.menu-jump button{transition:background .2s,color .2s}
@@ -118,6 +157,6 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
   @keyframes unfold{from{transform:translateY(.45rem)}}
   @media(hover:hover) and (pointer:fine){
     .feature-card img{transition:scale .36s}
-    .feature-card:hover img{scale:1.035}
+    .feature-card:hover img{scale:1.012}
   }
 }

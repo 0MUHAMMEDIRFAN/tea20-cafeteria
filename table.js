@@ -1,24 +1,104 @@
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const desktop = matchMedia('(min-width:741px) and (min-height:650px)');
+const portrait = matchMedia('(max-width:740px) and (min-height:560px)');
 const light = navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
 const brew = document.querySelector('.brew');
 const glass = brew?.querySelector('.glass');
 const canvas = glass?.querySelector('canvas');
 const hero = brew?.querySelector('.hero');
+const copy = hero?.querySelector('.hero-copy');
+const chai = glass?.parentElement;
+const stamp = document.querySelector('.glass-mark');
 const scenes = document.querySelectorAll('.brew,.serving,.feature-card,.storefront,.menu-directory .menu-intro');
 const visible = new Set();
 const clamp = x => Math.max(0,Math.min(x,1));
 const ease = x => x*x*(3-2*x);
 let frame, pour, loading;
+let shop;
+
+const storefront = document.querySelector('.storefront');
+if (storefront && !light && 'ResizeObserver' in window && 'IntersectionObserver' in window &&
+    CSS.supports('transform-style','preserve-3d')) {
+  const image = storefront.querySelector('img');
+  storefront.classList.add('preparing');
+  const preload = new IntersectionObserver(async ([entry])=>{
+    if (!entry.isIntersecting) return;
+    preload.disconnect();
+    try {
+      image.loading = 'eager';
+      const [{makeStorefront}] = await Promise.all([import('./storefront.js'),image.decode()]);
+      shop = makeStorefront(storefront,motion,schedule);
+    } catch { /* The original photograph remains the fallback. */ }
+    finally { storefront.classList.remove('preparing'); }
+  },{rootMargin:'850px'});
+  preload.observe(storefront);
+}
+
+// Keep the original menu photo and its alt text as the resting frame.
+const dishes = {
+  'arabic.webp': ['rolls', 'fries'],
+  'coconut.webp': ['tender'],
+  'falooda.webp': ['avocado']
+};
+const cards = new Map();
+function prepareCards() {
+  document.querySelectorAll('.feature-card').forEach((card,index)=>{
+    const photo = card.querySelector('img');
+    const slot = document.createElement('div');
+    slot.className = 'card-slot';
+    photo.before(slot);
+    slot.append(photo);
+    const layers = (dishes[photo.src.split('/').pop()] || []).map(name=>{
+      const img = new Image();
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.className = 'card-layer '+name;
+      img.src = '/assets/'+name+'.webp';
+      slot.append(img);
+      return img;
+    });
+    cards.set(card,{photo,layers,direction:index%2?1:-1});
+  });
+}
+
+function dockDish(card,box){
+  const {photo,layers,direction} = cards.get(card);
+  const travel = clamp((innerHeight-box.top)/(innerHeight*.46));
+  const remaining = 1-ease(travel);
+  const seated = ease(clamp((travel-.68)/.29));
+  photo.style.transform = `translateY(${-18*remaining}%) rotateX(${remaining*35}deg) scale(${1-.15*remaining})`;
+  const ready = layers.length && layers.every(img=>img.naturalWidth);
+  photo.style.opacity = ready ? seated : 1;
+  layers.forEach((img,i)=>{
+    const side = i ? -direction : direction;
+    img.style.opacity = ready ? 1-seated : 0;
+    img.style.transform = `translate3d(${side*remaining*44}%,${-25*remaining}%,${remaining*132}px)
+      rotateY(${side*remaining*42}deg) rotateZ(${side*remaining*25}deg)`;
+  });
+}
 
 function updateBrew(box) {
   const pinned = brew.classList.contains('pinned');
-  const p = pinned ? clamp(-box.top/(box.height-hero.offsetHeight))
-    : clamp(((desktop.matches?164:93)-box.top-glass.parentElement.offsetTop)/155);
+  const phone = brew.classList.contains('phone-pour');
+  // Anchor progress to the copy that scrolls away. The sticky glass itself
+  // doesn't move during the pour. Use the same svh track as CSS on Safari.
+  const copyEnd = copy.getBoundingClientRect().bottom;
+  const track = phone ? box.bottom - copyEnd - chai.offsetHeight - parseFloat(getComputedStyle(chai).top)
+    - parseFloat(getComputedStyle(hero).paddingBottom) - parseFloat(getComputedStyle(chai).marginBottom) : 0;
+  const p = phone ? clamp(-copyEnd / Math.max(1,track))
+    : pinned ? clamp(-box.top/(box.height-hero.offsetHeight))
+    : clamp((135-chai.getBoundingClientRect().top)/210);
   const approach = ease(p);
-  glass.style.transform = `perspective(1200px) translateY(${approach*-3}%) translateZ(${approach*(pinned?174:95)}px) rotateY(${-9*approach}deg) rotateZ(${-3*approach}deg)`;
-  brew.style.setProperty('--caption',approach*(pinned?7:1.8)+'svh');
+  const zoom = phone ? 128 : pinned ? 174 : 60;
+  glass.style.transform = `perspective(1200px) translateY(${approach*-3}%) translateZ(${approach*zoom}px) rotateY(${-7*approach}deg) rotateZ(${-2*approach}deg)`;
+  brew.style.setProperty('--caption',approach*(pinned?7:phone?4:1.8)+'svh');
   brew.style.setProperty('--pour',p*100+'%');
+  if (stamp) {
+    const settle = ease(clamp((p-.53)/.45));
+    stamp.style.opacity = settle;
+    stamp.style.transform = `translateY(${-85*(1-settle)}%) rotateX(${60*(1-settle)}deg) scale(${1.5-.5*settle})`;
+  }
   if (!light && !loading && !pour && box.top<60 && p<1) {
     loading = import('./pour.js').then(({prepare})=>{
       if (motion.matches && visible.has(brew)) pour = prepare(canvas);
@@ -50,13 +130,12 @@ function paint() {
       side.style.transform = `translate3d(${21*lift}%,${(cold?12:-27)*lift}%,${-25-105*lift}px) rotateY(${-angle}deg) rotateZ(${angle*.65}deg)`;
       if (!cold) el.querySelector('.platter').style.transform = `rotateX(${56+angle*.48}deg) rotateZ(${angle}deg)`;
     } else if (el.matches('.feature-card')) {
-      el.style.rotate = 'x '+lift*12+'deg';
-      el.style.translate = '0 '+lift*25+'px';
+      if (cards.has(el)) dockDish(el,box);
+    } else if (el===storefront) {
+      shop?.(phase);
     } else {
       const img = el.querySelector('img');
-      img.style.transform = el.matches('.storefront')
-        ? `scale(${1.02+.15*phase}) translateY(${2-4*phase}%)`
-        : `perspective(500px) rotateY(${12*(lift-turn)}deg)`;
+      img.style.transform = `perspective(500px) rotateY(${12*(lift-turn)}deg)`;
     }
   }
 }
@@ -69,19 +148,24 @@ function release(){
 }
 function layout() {
   brew?.classList.toggle('pinned',motion.matches && desktop.matches && !light &&
-    hero.querySelector('.hero-copy').offsetHeight < innerHeight-90);
+    copy.offsetHeight < innerHeight-90);
+  brew?.classList.toggle('phone-pour',motion.matches && portrait.matches && !light);
   if (!motion.matches) {
     cancelAnimationFrame(frame);
     frame=0;
     release();
     for (const el of scenes) {
       el.removeAttribute('style');
-      el.querySelectorAll('.glass,img,.platter').forEach(item=>item.style.removeProperty('transform'));
+      el.querySelectorAll('.glass,.glass-mark,img,.platter').forEach(item=>item.removeAttribute('style'));
     }
   }
   schedule();
 }
 if (scenes.length && 'IntersectionObserver' in window) {
+  if (!light && document.querySelector('.feature-grid')) {
+    prepareCards();
+    cards.forEach(({layers})=>layers.forEach(img=>img.addEventListener('load',schedule,{once:true})));
+  }
   const observer = new IntersectionObserver(entries=>{
     for (const entry of entries) {
       if (entry.isIntersecting) visible.add(entry.target);

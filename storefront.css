@@ -1,0 +1,111 @@
+.storefront{background:#f6e8db;min-width:0;width:100%;align-self:center}
+.storefront>img,.local-page .storefront>img{aspect-ratio:1280/1229}
+.storefront.preparing{padding-bottom:3.85rem}
+.storefront [hidden],.local-page .storefront [hidden]{display:none}
+.shop-window{
+  width:100%;aspect-ratio:1280/1229;position:relative;overflow:hidden;
+  cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;
+  background:linear-gradient(145deg,#fff5e4,#efcca4)
+}
+.shop-window:active{cursor:grabbing}
+.shop-scale{
+  position:absolute;inset:0 auto auto 0;width:640px;height:615px;
+  transform-origin:0 0;pointer-events:none
+}
+.shop-model{
+  --shop:url(/assets/tea-20-ajman-storefront.webp);
+  position:absolute;top:48%;left:50%;
+}
+.shop-model div{position:absolute}
+.shop-model>div{transform-origin:0 0}
+.shop-wall,.shop-sign,.shop-name,.shop-badge,.shop-post,.shop-valance,.shop-step{
+  background:var(--shop) no-repeat;background-size:640px auto
+}
+.shop-wall{
+  transform:var(--camera) translate3d(-250px,-224px,0px);
+  width:500px;height:456px;background-position:-15px -88px
+}
+.shop-side{
+  transform:var(--camera) translate3d(249px,-224px,0px) rotateY(90deg);
+  width:139px;height:456px;
+  background:linear-gradient(#20080724,#290c0c66),var(--shop) -1113px -88px / 1380px auto no-repeat;
+  background-size:auto,1380px 614.5px
+}
+.shop-roof{
+  transform:var(--camera) translate3d(-257px,-225px,17px) rotateX(-90deg);
+  width:514px;height:160px;background:#655653;
+}
+.shop-edge{
+  transform:var(--camera) translate3d(-257px,-226px,17px);
+  width:514px;height:12px;background:#30201c;
+}
+.shop-base{
+  transform:var(--camera) translate3d(-270px,230px,130px) rotateX(-90deg);
+  width:540px;height:285px;
+  background:repeating-linear-gradient(90deg,#ffebce50 0 2px,transparent 2px 58px),
+    repeating-linear-gradient(#906954 0 2px,#bd9274 2px 48px);
+  box-shadow:0 18px 0 #81563a,0 35px 30px 12px #50250065
+}
+.shop-step{
+  transform:var(--camera) translate3d(-270px,230px,130px);
+  width:540px;height:17px;background-position:-30px -581px
+}
+.shop-post{
+  transform:var(--camera) translate3d(-203px,-50px,9px);
+  width:38px;height:248px;background-position:-62px -262px
+}
+.shop-sign{
+  transform:var(--camera) translate3d(-250px,-214px,14px);
+  width:500px;height:163px;
+  background-position:-15px -98px;box-shadow:0 9px 6px #32180799
+}
+.shop-sign::before,.shop-sign::after{
+  position:absolute;content:"";inset:46px auto auto 10px;width:273px;height:100px;
+  background:repeating-linear-gradient(#371b11 0 2px,#643421 3px,#482114 18px)
+}
+.shop-sign::before{inset:21px auto auto 183px;width:92px;height:139px}
+.shop-name{
+  width:172px;height:100px;background-position:-25px -144px;box-shadow:0 4px 5px #24070045
+}
+.shop-badge{
+  width:92px;height:138px;background-position:-198px -121px
+}
+.shop-awning{
+  transform:var(--camera) translate3d(-235px,-49px,17px) rotateX(var(--canopy));
+  width:467px;height:97px;
+  background:repeating-linear-gradient(90deg,#c83748 0 13px,#2b609e 14px 26px);
+  border-top:6px solid #f9f4e8
+}
+.shop-valance{
+  width:467px;height:30px;background-position:-30px -273px;
+  transform:var(--camera) translate3d(-235px,-49px,17px) rotateX(var(--canopy))
+    translateY(96px) rotateX(calc(-1 * var(--canopy)))
+}
+.shop-shade{
+  transform:var(--camera) translate3d(-235px,-50px,2px);
+  width:468px;height:117px;
+  background:linear-gradient(#190805,transparent)
+}
+.shop-tray{
+  width:170px;height:160px;
+}
+.shop-tray div{
+  width:180px;height:74px;left:-5px;top:111px;
+  background:radial-gradient(ellipse,#361600aa,transparent 70%)
+}
+.storefront .shop-tray img,.local-page .storefront .shop-tray img{
+  width:154px;height:auto;position:absolute;left:8px;background:none;transform:translateZ(8px)
+}
+.shop-controls{display:flex;align-items:center;gap:.35rem;padding:.55rem;background:#f6e8db;flex-wrap:wrap}
+.shop-controls button,.shop-controls label{font:650 .84rem DM,system-ui;color:var(--ink)}
+.shop-controls button{
+  padding:.5rem .72rem;min-height:44px;background:none;border:0;border-radius:.55rem;cursor:pointer
+}
+.shop-controls button[aria-pressed=true]{background:var(--ink);color:white}
+.shop-controls label{display:flex;align-items:center;gap:.55rem;flex:1;justify-content:flex-end;padding-inline:.35rem}
+.shop-controls input{min-width:3rem;width:clamp(4rem,12vw,10rem);height:44px;accent-color:var(--berry);margin:0;cursor:ew-resize}
+@media(max-width:440px){
+  .local-page .menu-intro:has(.storefront){padding-inline:.8rem}
+  .shop-controls{gap:.15rem}
+  .shop-controls button{padding:.42rem .52rem}
+}

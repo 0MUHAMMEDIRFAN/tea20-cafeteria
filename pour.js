@@ -21,7 +21,7 @@ void main(){
   vec2 s = (uv - vec2(.5,.15))*vec2(2.15,3.58);
   float p = progress;
   float t = p*29.;
-  float flow = smoothstep(.04,.21,p)*(1.-smoothstep(.73,.87,p));
+  float flow = smoothstep(.105,.23,p)*(1.-smoothstep(.74,.92,p));
   vec3 eye = vec3(0.,2.8,6.);
   vec3 ray = normalize(vec3(s.x,s.y*.906,-s.y*.423)-eye);
   float level = mix(-.25,-.108,smoothstep(.1,.88,p));
@@ -55,14 +55,18 @@ void main(){
   }
   // Cross section of a tapering stream, with a travelling specular highlight.
   float y = s.y - level*.906 - .016;
-  float radius = (.065+.024*y+.004*sin(y*24.-t*3.))*flow;
-  float x = s.x-hit.x-.16*y*y-.009*sin(y*10.-t);
-  if(y>-.025 && abs(x)<radius){
+  // A moving tip and tail keep the stream continuous even during a slow scrub.
+  float head = 3.1*(1.-smoothstep(.015,.125,p));
+  float tail = 3.1*(1.-smoothstep(.665,.785,p));
+  float radius = (.063+.021*y+.003*sin(y*24.-t*3.))*(.70+.30*flow);
+  float x = s.x-hit.x-.11*y*y/(1.+.32*y)-.006*sin(y*10.-t);
+  if(y>head-.025 && y<tail && tail>head && abs(x)<radius){
     float u=x/radius;
     vec3 n = vec3(u,0.,sqrt(1.-u*u));
     float spec = pow(max(0.,dot(n,vec3(-.72,0.,.694))),44.);
     vec3 stream = vec3(.79,.38,.11)+vec3(.23,.17,.093)*(-u+.26*sin(17.*y-t))+.46*spec;
-    float a = smoothstep(-.025,.06,y)*(1.-smoothstep(.92,1.,abs(u)));
+    float a = smoothstep(head-.025,head+.055,y)*(1.-smoothstep(.88,1.,abs(u)))
+        *smoothstep(0.,.06,tail-y);
     rgb = mix(rgb,stream,a);
     alpha = max(alpha,a);
   }
@@ -94,14 +98,16 @@ export function prepare(canvas) {
   }
   gl.useProgram(program);
   const uniform = gl.getUniformLocation(program,'progress');
+  let previous;
   return {
     draw(progress){
       const width = Math.min(780,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio)));
-      if (canvas.width !== width) {
+      if (canvas.width !== width || canvas.height !== Math.round(width/.6)) {
         canvas.width = width;
         canvas.height = Math.round(width/.6);
         gl.viewport(0,0,width,canvas.height);
-      }
+      } else if (progress === previous) return;
+      previous = progress;
       gl.uniform1f(uniform,progress);
       gl.drawArrays(gl.TRIANGLES,0,3);
     },
