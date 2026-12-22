@@ -1,120 +1,144 @@
-// A close-up of the last pour. Coordinates are in glass radii. We intersect
-// view rays with the rising surface, then shade its displaced normal and foam.
-const fragment = `#version 300 es
-precision highp float;
-uniform float progress;
-in vec2 uv;
-out vec4 color;
+// Coordinates are in the empty glass image's 710 x 780 space.
+// The canvas extends above and right so the spout and liquid share one origin.
+const step = (a,b,p)=>{
+  const t = Math.min(1,Math.max(0,(p-a)/(b-a)));
+  return t*t*(3-2*t);
+};
 
-float hash(vec2 p) {
-  return fract(52.982 * fract(dot(p,vec2(.06711,.00583))));
-}
-float foam(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 q = fract(p) - .5;
-  float r = length(q) / (.12+.36*hash(cell));
-  return (1.-smoothstep(.75,1.,r)) * (smoothstep(.42,.84,r) +
-    1.6*exp(-60.*dot(q+vec2(.1),q+vec2(.1))) - .38);
-}
-void main(){
-  // The canvas covers the top 32% of the glass and the air above it.
-  vec2 s = (uv - vec2(.5,.15))*vec2(2.15,3.58);
-  float p = progress;
-  float t = p*29.;
-  float flow = smoothstep(.105,.23,p)*(1.-smoothstep(.74,.92,p));
-  vec3 eye = vec3(0.,2.8,6.);
-  vec3 ray = normalize(vec3(s.x,s.y*.906,-s.y*.423)-eye);
-  float level = mix(-.25,-.108,smoothstep(.1,.88,p));
-  vec2 hit = vec2(.14*sin(4.*p),-.04);
-  vec3 point;
-  float d;
-  float wave;
-  // Two corrections for the small slope at the impact point.
-  float h = level;
-  for(int i=0;i<3;i++){
-    point = eye+ray*((h-eye.y)/ray.y);
-    d = length(point.xz-hit);
-    wave = 28.*d-2.*t+.56*sin(point.x*23.+t*.5)+.27*cos(point.z*27.);
-    h = level+flow*(.034*sin(wave)*exp(-2.8*d)-.07*exp(-60.*d*d));
+export async function prepare(canvas) {
+  const kettle = new Image();
+  kettle.src = '/assets/kettle.webp';
+  const glass = canvas.parentElement.querySelector('img');
+  await Promise.all([kettle.decode(),glass.decode()]);
+  const ctx = canvas.getContext('2d');
+  canvas.width = 1420;
+  canvas.height = 1560;
+  ctx.translate(0,780);
+  const cx = 355;
+  function ellipse(x,y,w,h,color){
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x,y,w,h,0,0,Math.PI*2);
+    ctx.fill();
   }
-  float r = length(point.xz);
-  float alpha = 0.;
-  vec3 rgb = vec3(0.);
-  if(r < 1. && s.y>-.49) {
-    vec2 slope = normalize(point.xz-hit)*flow*(.49*cos(wave)*exp(-2.8*d)+.28*exp(-75.*(d-.1)*(d-.1)));
-    vec3 normal = normalize(vec3(-slope.x,1.,-slope.y));
-    vec3 refl = reflect(ray,normal);
-    float spec = pow(max(0.,dot(refl,normalize(vec3(-.32,.55,-1.)))),32.);
-    rgb = mix(vec3(.67,.28,.065),vec3(1.,.62,.20),.51+.34*point.x-.26*point.z);
-    rgb += vec3(.28,.23,.13)*spec + .016*sin(wave)*flow;
-    float bubbles = max(smoothstep(.59,.82,r),flow*(1.-smoothstep(.12,.34,d)));
-    vec2 q = point.xz + .015*flow*sin(wave);
-    rgb += bubbles*(vec3(.12,.14,.09) + .29*foam(q*26.)+.13*foam(q*66.));
-    rgb += .048*hash(gl_FragCoord.xy);
-    alpha = smoothstep(.02,.28,p)*(.48+.44*flow)*(1.-smoothstep(.69,.945,r))*smoothstep(-.405,-.27,s.y);
+  function gradient(x,w,colors){
+    const g = ctx.createLinearGradient(x,0,x+w,0);
+    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+    return g;
   }
-  // Cross section of a tapering stream, with a travelling specular highlight.
-  float y = s.y - level*.906 - .016;
-  // A moving tip and tail keep the stream continuous even during a slow scrub.
-  float head = 3.1*(1.-smoothstep(.015,.125,p));
-  float tail = 3.1*(1.-smoothstep(.665,.785,p));
-  float radius = (.063+.021*y+.003*sin(y*24.-t*3.))*(.70+.30*flow);
-  float x = s.x-hit.x-.11*y*y/(1.+.32*y)-.006*sin(y*10.-t);
-  if(y>head-.025 && y<tail && tail>head && abs(x)<radius){
-    float u=x/radius;
-    vec3 n = vec3(u,0.,sqrt(1.-u*u));
-    float spec = pow(max(0.,dot(n,vec3(-.72,0.,.694))),44.);
-    vec3 stream = vec3(.79,.38,.11)+vec3(.23,.17,.093)*(-u+.26*sin(17.*y-t))+.46*spec;
-    float a = smoothstep(head-.025,head+.055,y)*(1.-smoothstep(.88,1.,abs(u)))
-        *smoothstep(0.,.06,tail-y);
-    rgb = mix(rgb,stream,a);
-    alpha = max(alpha,a);
-  }
-  color=vec4(rgb,alpha);
-}`;
 
-export function prepare(canvas) {
-  const gl = canvas.getContext('webgl2',{premultipliedAlpha:false,depth:false,antialias:false,powerPreference:'low-power'});
-  if (!gl) return;
-  const program = gl.createProgram();
-  function attach(type, source) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  attach(gl.VERTEX_SHADER,`#version 300 es
-    out vec2 uv;
-    void main(){
-      uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
-      gl_Position=vec4(uv*2.-1.,0.,1.);
-    }`);
-  attach(gl.FRAGMENT_SHADER,fragment);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return;
-  }
-  gl.useProgram(program);
-  const uniform = gl.getUniformLocation(program,'progress');
-  let previous;
-  return {
-    draw(progress){
-      const width = Math.min(780,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio)));
-      if (canvas.width !== width || canvas.height !== Math.round(width/.6)) {
-        canvas.width = width;
-        canvas.height = Math.round(width/.6);
-        gl.viewport(0,0,width,canvas.height);
-      } else if (progress === previous) return;
-      previous = progress;
-      gl.uniform1f(uniform,progress);
-      gl.drawArrays(gl.TRIANGLES,0,3);
-    },
-    dispose(){
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(null);
-      gl.deleteProgram(program);
+  function tea(y,flow,p){
+    const r = 114+(598-y)*.139;
+    const h = 24+r*.027;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx-r,y);
+    ctx.lineTo(cx-114,598);
+    ctx.ellipse(cx,598,114,29,0,Math.PI,0,true);
+    ctx.lineTo(cx+r,y);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = gradient(cx-r,r*2,['#622607','#b85d24','#d98240','#b55b21','#934013','#682607']);
+    ctx.fillRect(130,y,450,640-y);
+    for (const t of [-.91,-.69,-.39,.07,.45,.76,.94]){
+      ctx.save();
+      ctx.translate(cx+114*t,598);
+      ctx.rotate(.139*t);
+      ctx.fillStyle = gradient(-14,32,['#34150200','#37160466','#ffefc25c','#fff6e024','#ffffff00']);
+      ctx.fillRect(-14,-525,32,570);
+      ctx.restore();
     }
-  };
+    ctx.globalAlpha = .18;
+    ctx.drawImage(glass,0,0);
+    ctx.restore();
+    ellipse(cx,y,r,h,gradient(cx-r,r*2,['#ad551d','#f0ad65','#df8f48','#9f4816']));
+    ellipse(cx,y-2,r-5,h-3,'#ae531e');
+    ellipse(cx,y,r-12,h-6,'#d98038');
+    for(let i=0;i<190;i++){
+      const a=i*2.4, dist=.79+.18*Math.sin(i*17);
+      const x=cx+Math.cos(a)*r*dist, z=y+Math.sin(a)*h*dist;
+      const size=1.8+1.4*Math.sin(i*13+p*30);
+      ellipse(x,z,size,size*.75,'#ffe3a8ba');
+      ellipse(x+.4,z+.5,size*.67,size*.5,'#9c4518ad');
+    }
+    if(flow){
+      ctx.save();
+      ctx.globalAlpha=flow;
+      for(let i=0;i<3;i++){
+        const wave=(p*12+i/3)%1;
+        ctx.beginPath();
+        ctx.ellipse(cx,y,14+wave*77,3+wave*12,0,0,Math.PI*2);
+        ctx.strokeStyle='rgba(255,222,156,'+(1-wave)+')';
+        ctx.lineWidth=2;
+        ctx.stroke();
+      }
+      ellipse(cx,y,24,7,'#8e390e');
+      ctx.restore();
+    }
+  }
+
+  let last;
+  function draw(p){
+    if(last===p) return;
+    last=p;
+    ctx.clearRect(0,-780,1420,1560);
+    if (!p) return;
+    const enter=step(0,.17,p)*(1-step(.9,1,p));
+    const tilt=step(.09,.24,p)*(1-step(.82,.94,p));
+    const flow=step(.185,.24,p)*(1-step(.82,.9,p));
+    const fill=Math.min(1,Math.max(0,(p-.23)/.64));
+    // A tapered glass fills faster near the base.
+    const y=598-454*(1.39*fill-.39*fill*fill);
+    if (fill) tea(y,flow,p);
+    // Wisps emerge as the kettle lifts away.
+    if(p>.82){
+      ctx.save();
+      ctx.globalAlpha=step(.82,.98,p);
+      for(let i=0;i<3;i++){
+        const x=cx-83+i*83;
+        const drift=Math.sin(p*20+i)*37;
+        const mist=ctx.createLinearGradient(0,100,0,-105);
+        mist.addColorStop(0,'#fffefa00');
+        mist.addColorStop(.48,'#ffffffac');
+        mist.addColorStop(1,'#ffffff00');
+        ctx.beginPath();
+        ctx.moveTo(x,100);
+        ctx.bezierCurveTo(x+drift,33,x-drift,-10,x+drift,-105);
+        ctx.bezierCurveTo(x-drift+35,-10,x+drift+18,33,x,100);
+        ctx.fillStyle=mist;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if(!enter) return;
+    const x=403+685*(1-enter);
+    const top=-134-165*(1-enter)-32*tilt;
+    ctx.save();
+    ctx.translate(x,top);
+    ctx.rotate(-.83*tilt);
+    ctx.scale(.46,.46);
+    ctx.drawImage(kettle,-27,-322);
+    ctx.restore();
+    if (!flow) return;
+    const reach=step(.185,.23,p);
+    const start=step(.855,.90,p);
+    // The jet accelerates under gravity and narrows as it falls.
+    for(const [width,offset,color] of [[14,0,'#83360e'],[11,0,'#d47b30'],[6,2,'#ed9a47'],[2,-3,'#ffdd98']]){
+      ctx.beginPath();
+      for(let i=0;i<=48;i++){
+        const t=start+(reach-start)*i/48;
+        const dx=(x-cx)*(1-t)**3;
+        const px=cx+dx+offset+Math.sin(t*20-p*110)*1.5;
+        const py=top+(y-top)*(.35*t+.65*t*t);
+        ctx.lineWidth=width*flow*(1.5-.65*t);
+        ctx.lineCap='round';
+        ctx.lineTo(px,py);
+        ctx.strokeStyle=color;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(px,py);
+      }
+    }
+  }
+  return {draw,dispose(){draw(0)}};
 }

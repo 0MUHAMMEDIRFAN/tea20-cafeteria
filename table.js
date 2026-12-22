@@ -20,7 +20,6 @@ const storefront = document.querySelector('.storefront');
 if (storefront && !light && 'ResizeObserver' in window && 'IntersectionObserver' in window &&
     CSS.supports('transform-style','preserve-3d')) {
   const image = storefront.querySelector('img');
-  storefront.classList.add('preparing');
   const preload = new IntersectionObserver(async ([entry])=>{
     if (!entry.isIntersecting) return;
     preload.disconnect();
@@ -29,12 +28,11 @@ if (storefront && !light && 'ResizeObserver' in window && 'IntersectionObserver'
       const [{makeStorefront}] = await Promise.all([import('./storefront.js'),image.decode()]);
       shop = makeStorefront(storefront,motion,schedule);
     } catch { /* The original photograph remains the fallback. */ }
-    finally { storefront.classList.remove('preparing'); }
   },{rootMargin:'850px'});
   preload.observe(storefront);
 }
 
-// Keep the original menu photo and its alt text as the resting frame.
+// Keep the original menu photo and its alt text as a fallback.
 const dishes = {
   'arabic.webp': ['rolls', 'fries'],
   'coconut.webp': ['tender'],
@@ -66,19 +64,20 @@ function dockDish(card,box){
   const {photo,layers,direction} = cards.get(card);
   const travel = clamp((innerHeight-box.top)/(innerHeight*.46));
   const remaining = 1-ease(travel);
-  const seated = ease(clamp((travel-.68)/.29));
   photo.style.transform = `translateY(${-18*remaining}%) rotateX(${remaining*35}deg) scale(${1-.15*remaining})`;
   const ready = layers.length && layers.every(img=>img.naturalWidth);
-  photo.style.opacity = ready ? seated : 1;
+  photo.style.opacity = ready ? 0 : 1;
   layers.forEach((img,i)=>{
     const side = i ? -direction : direction;
-    img.style.opacity = ready ? 1-seated : 0;
+    img.style.opacity = ready ? 1 : 0;
     img.style.transform = `translate3d(${side*remaining*44}%,${-25*remaining}%,${remaining*132}px)
       rotateY(${side*remaining*42}deg) rotateZ(${side*remaining*25}deg)`;
   });
 }
 
+if (glass && light) glass.querySelector('img').src = '/assets/served.webp';
 function updateBrew(box) {
+  if (light) return;
   const pinned = brew.classList.contains('pinned');
   const phone = brew.classList.contains('phone-pour');
   // Anchor progress to the copy that scrolls away. The sticky glass itself
@@ -89,20 +88,19 @@ function updateBrew(box) {
   const p = phone ? clamp(-copyEnd / Math.max(1,track))
     : pinned ? clamp(-box.top/(box.height-hero.offsetHeight))
     : clamp((135-chai.getBoundingClientRect().top)/210);
-  const approach = ease(p);
-  const zoom = phone ? 128 : pinned ? 174 : 60;
-  glass.style.transform = `perspective(1200px) translateY(${approach*-3}%) translateZ(${approach*zoom}px) rotateY(${-7*approach}deg) rotateZ(${-2*approach}deg)`;
-  brew.style.setProperty('--caption',approach*(pinned?7:phone?4:1.8)+'svh');
+  const pouring = ease(clamp(p/.16))*(1-ease(clamp((p-.88)/.12)));
+  const scale = 1-pouring*(phone ? .13 : .33);
+  glass.style.transform = 'translateY('+(pouring*(phone ? 12 : 21))+'%) scale('+scale+')';
+  brew.style.setProperty('--caption',pouring*(phone ? 5 : 0)+'svh');
   brew.style.setProperty('--pour',p*100+'%');
-  if (stamp) {
+  if (stamp && pour) {
     const settle = ease(clamp((p-.53)/.45));
     stamp.style.opacity = settle;
     stamp.style.transform = `translateY(${-85*(1-settle)}%) rotateX(${60*(1-settle)}deg) scale(${1.5-.5*settle})`;
   }
-  if (!light && !loading && !pour && box.top<60 && p<1) {
-    loading = import('./pour.js').then(({prepare})=>{
-      if (motion.matches && visible.has(brew)) pour = prepare(canvas);
-      else loading = null;
+  if (!loading && !pour && !light) {
+    loading = import('./pour.js').then(({prepare})=>prepare(canvas)).then(effect=>{
+      if (motion.matches) pour = effect;
       schedule();
     }).catch(()=>{ /* Keep the still life when the optional effect is unavailable. */ });
   }
@@ -179,7 +177,6 @@ if (scenes.length && 'IntersectionObserver' in window) {
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('pagehide',release);
   window.addEventListener('pageshow',layout);
-  canvas?.addEventListener('webglcontextrestored',()=>{release();schedule()});
   document.fonts.ready.then(layout);
   layout();
 }

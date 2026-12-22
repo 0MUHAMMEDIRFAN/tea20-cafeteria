@@ -1,13 +1,11 @@
-.storefront{background:#f6e8db;min-width:0;width:100%;align-self:center}
+.storefront{position:relative;background:#f6e8db;min-width:0;width:100%;align-self:center}
 .storefront>img,.local-page .storefront>img{aspect-ratio:1280/1229}
-.storefront.preparing{padding-bottom:3.85rem}
 .storefront [hidden],.local-page .storefront [hidden]{display:none}
 .shop-window{
-  width:100%;aspect-ratio:1280/1229;position:relative;overflow:hidden;
-  cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
   background:linear-gradient(145deg,#fff5e4,#efcca4)
 }
-.shop-window:active{cursor:grabbing}
+.shop-model>div:not(.shop-wall){opacity:var(--details)}
 .shop-scale{
   position:absolute;inset:0 auto auto 0;width:640px;height:615px;
   transform-origin:0 0;pointer-events:none
@@ -96,16 +94,6 @@
 .storefront .shop-tray img,.local-page .storefront .shop-tray img{
   width:154px;height:auto;position:absolute;left:8px;background:none;transform:translateZ(8px)
 }
-.shop-controls{display:flex;align-items:center;gap:.35rem;padding:.55rem;background:#f6e8db;flex-wrap:wrap}
-.shop-controls button,.shop-controls label{font:650 .84rem DM,system-ui;color:var(--ink)}
-.shop-controls button{
-  padding:.5rem .72rem;min-height:44px;background:none;border:0;border-radius:.55rem;cursor:pointer
-}
-.shop-controls button[aria-pressed=true]{background:var(--ink);color:white}
-.shop-controls label{display:flex;align-items:center;gap:.55rem;flex:1;justify-content:flex-end;padding-inline:.35rem}
-.shop-controls input{min-width:3rem;width:clamp(4rem,12vw,10rem);height:44px;accent-color:var(--berry);margin:0;cursor:ew-resize}
 @media(max-width:440px){
   .local-page .menu-intro:has(.storefront){padding-inline:.8rem}
-  .shop-controls{gap:.15rem}
-  .shop-controls button{padding:.42rem .52rem}
 }

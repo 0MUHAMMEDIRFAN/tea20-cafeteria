@@ -34,18 +34,18 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
 .chai{width:min(97%,68svh);justify-self:center;margin:0;position:relative}
 .glass{position:relative;isolation:isolate;transform-origin:50% 23%;perspective:900px;container-type:inline-size}
 .glass-mark{
-  position:absolute;inset:46% 0 auto;opacity:0;text-align:center;color:#fff5dd;
+  position:absolute;inset:43% 0 auto;opacity:0;text-align:center;color:#fff5dd;
   font:600 9.4cqw/.95 Fraunces,Georgia,serif;letter-spacing:-.06em;
   text-shadow:0 .3cqw .55cqw #4b210c88;pointer-events:none;
 }
 .glass-mark em{display:block;font-size:.75em;font-weight:450}
-.glass img{mask-image:linear-gradient(transparent,#000 4.4%);display:block;width:100%;height:auto}
+.glass img{display:block;width:100%;height:auto}
 .glass::before,.serving::before{
   content:"";position:absolute;inset:70% -9% -2% 6%;z-index:-1;
   background:radial-gradient(ellipse,#5d280eb0 0%,#8e471960 38%,transparent 70%);
   filter:blur(7px);transform:rotate(-4deg)
 }
-.glass canvas{position:absolute;left:20%;bottom:68%;width:60%;height:100%;pointer-events:none}
+.glass canvas{position:absolute;left:0;bottom:0;width:200%;height:200%;pointer-events:none}
 .chai figcaption{translate:0 var(--caption,0);display:flex;justify-content:center;align-items:center;gap:.85rem;margin-top:2rem;color:#713e25}
 .chai figcaption span{width:4rem;height:2px;background:linear-gradient(to right,var(--berry) var(--pour,0%),#d8b791 0)}
 .facts{background:var(--ink);color:var(--cream)}
@@ -115,7 +115,7 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
 @media(min-width:741px) and (min-height:650px) and (prefers-reduced-motion:no-preference){
 
   .hero.shell{min-height:100svh}
-  .chai{width:min(91%,63svh)}
+  .chai{width:min(91%,56svh)}
   .brew.pinned .hero{position:sticky;top:0;height:100svh}
   .brew.pinned{height:162svh}
 }
@@ -147,8 +147,8 @@ h1 em,h2 em{color:var(--berry);font-weight:430}
 }
 @media(max-width:740px) and (min-height:560px) and (prefers-reduced-motion:no-preference){
   .phone-pour .hero.shell{display:flex;flex-direction:column;gap:1.15rem}
-  .phone-pour .hero::after{content:"";height:clamp(26rem,62svh,40rem)}
-  .phone-pour .chai{position:sticky;top:min(22svh,47vw,12.5rem)}
+  .phone-pour .hero::after{content:"";height:clamp(34rem,86svh,54rem)}
+  .phone-pour .chai{position:sticky;top:min(31svh,67vw,18rem)}
 }
 @media(max-width:520px){.feature-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){
