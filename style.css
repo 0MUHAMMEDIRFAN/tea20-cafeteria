@@ -269,5 +269,7 @@ address{margin-top:1.2rem;font-style:normal}
 /* Social profiles in the shared footer */
 .local-footer .social-label{margin:1.25rem 0 .4rem;font-weight:700;font-size:.9rem}
 .local-footer .social-links{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .8rem;font-size:.9rem}
-.local-footer .social-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
+.local-footer .social-links a{display:inline-flex;align-items:center;gap:.38rem;min-height:44px;text-decoration:none;white-space:nowrap}
+.local-footer .social-links a .social-icon{width:1.1rem;height:1.1rem;flex:0 0 auto;fill:currentColor}
+.local-footer .social-links a:hover span,.local-footer .social-links a:focus-visible span{text-decoration:underline;text-underline-offset:.2em}
 .local-footer .social-links a:hover,.local-footer .social-links a:focus-visible{color:var(--pink)}
